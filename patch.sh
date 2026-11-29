@@ -49,6 +49,8 @@ feature_overrides.EnableFeature(download::features::kEnableDownloadSaveAsContext
 d}' chrome/browser/chrome_browser_field_trials.cc
 sed -i '/^bool ShouldFallbackToSWIfGLES3NotSupported() {$/,/^}$/ s|^  return true;$|  return false;|' ui/gl/gl_features.cc # virt
 sed -i '/^BASE_FEATURE(kDarkenWebsitesCheckboxInThemesSetting,$/{n;s|base::FEATURE_DISABLED_BY_DEFAULT|base::FEATURE_ENABLED_BY_DEFAULT|}' components/content_settings/core/common/features.cc # dark websites
+sed -i 's|BASE_FEATURE(kAndroidPageInfoAsAppMenuItem, base::FEATURE_ENABLED_BY_DEFAULT);|BASE_FEATURE(kAndroidPageInfoAsAppMenuItem, base::FEATURE_DISABLED_BY_DEFAULT);|' chrome/browser/flags/android/chrome_feature_list.cc # page info in url bar
+sed -i 's|newCachedFlag(ANDROID_PAGE_INFO_AS_APP_MENU_ITEM, true)|newCachedFlag(ANDROID_PAGE_INFO_AS_APP_MENU_ITEM, false)|' chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java # page info in url bar
 
 # accessibility
 sed -i 's|ChromeAccessibilityUtil.get().isAccessibilityEnabled()|org.chromium.ui.accessibility.AccessibilityState.isComplexUserInteractionServiceEnabled() \|\| org.chromium.ui.accessibility.AccessibilityState.isTouchExplorationEnabled()|' chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
