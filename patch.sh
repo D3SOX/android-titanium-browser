@@ -52,6 +52,20 @@ sed -i '/^BASE_FEATURE(kDarkenWebsitesCheckboxInThemesSetting,$/{n;s|base::FEATU
 sed -i 's|BASE_FEATURE(kAndroidPageInfoAsAppMenuItem, base::FEATURE_ENABLED_BY_DEFAULT);|BASE_FEATURE(kAndroidPageInfoAsAppMenuItem, base::FEATURE_DISABLED_BY_DEFAULT);|' chrome/browser/flags/android/chrome_feature_list.cc # page info in url bar
 sed -i 's|newCachedFlag(ANDROID_PAGE_INFO_AS_APP_MENU_ITEM, true)|newCachedFlag(ANDROID_PAGE_INFO_AS_APP_MENU_ITEM, false)|' chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java # page info in url bar
 
+# ntp: bookmarks and downloads shortcuts above the most visited tiles
+sed -i '/<!-- Most Visited Tiles -->/i\
+    <LinearLayout android:id="@+id/ntp_shortcuts" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="16dp" android:paddingEnd="16dp" android:baselineAligned="false" android:gravity="center" android:orientation="horizontal">\
+        <FrameLayout android:id="@+id/ntp_bookmarks_button" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="?attr/selectableItemBackground">\
+            <org.chromium.components.browser_ui.widget.text.TextViewWithCompoundDrawables android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:drawablePadding="8dp" android:drawableStart="@drawable/ic_star_filled_24dp" android:text="@string/menu_bookmarks" android:textAppearance="@style/TextAppearance.TextSmall.Secondary" app:drawableWidth="20sp" app:drawableHeight="20sp" app:chromeDrawableTint="@color/default_icon_color_tint_list" />\
+        </FrameLayout>\
+        <FrameLayout android:id="@+id/ntp_downloads_button" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="?attr/selectableItemBackground">\
+            <org.chromium.components.browser_ui.widget.text.TextViewWithCompoundDrawables android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:drawablePadding="8dp" android:drawableStart="@drawable/ic_file_download_white_24dp" android:text="@string/menu_downloads" android:textAppearance="@style/TextAppearance.TextSmall.Secondary" app:drawableWidth="20sp" app:drawableHeight="20sp" app:chromeDrawableTint="@color/default_icon_color_tint_list" />\
+        </FrameLayout>\
+    </LinearLayout>\
+
+' chrome/android/java/res/layout/new_tab_page_layout.xml
+sed -i 's|mNewTabPageLayout = (NewTabPageLayout) inflater.inflate(R.layout.new_tab_page_layout, null);|&\n        mNewTabPageLayout.findViewById(R.id.ntp_bookmarks_button).setOnClickListener(v -> new org.chromium.chrome.browser.bookmarks.BookmarkManagerOpenerImpl().showBookmarkManager(mActivity, mTab, mTab.getProfile()));\n        mNewTabPageLayout.findViewById(R.id.ntp_downloads_button).setOnClickListener(v -> org.chromium.chrome.browser.download.DownloadUtils.showDownloadManager(mActivity, mTab, null, org.chromium.chrome.browser.download.DownloadOpenSource.NEW_TAB_PAGE));|' chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java
+
 # accessibility
 sed -i 's|ChromeAccessibilityUtil.get().isAccessibilityEnabled()|org.chromium.ui.accessibility.AccessibilityState.isComplexUserInteractionServiceEnabled() \|\| org.chromium.ui.accessibility.AccessibilityState.isTouchExplorationEnabled()|' chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
 sed -i 's|AccessibilityState.isPerformGesturesEnabled()|(AccessibilityState.isComplexUserInteractionServiceEnabled() \|\| AccessibilityState.isTouchExplorationEnabled())|' chrome/browser/ui/messages/android/java/src/org/chromium/chrome/browser/ui/messages/snackbar/SnackbarManager.java
