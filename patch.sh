@@ -53,8 +53,8 @@ sed -i '/^BASE_FEATURE(kDarkenWebsitesCheckboxInThemesSetting,$/{n;s|base::FEATU
 sed -i 's|BASE_FEATURE(kAndroidPageInfoAsAppMenuItem, base::FEATURE_ENABLED_BY_DEFAULT);|BASE_FEATURE(kAndroidPageInfoAsAppMenuItem, base::FEATURE_DISABLED_BY_DEFAULT);|' chrome/browser/flags/android/chrome_feature_list.cc # page info in url bar
 sed -i 's|newCachedFlag(ANDROID_PAGE_INFO_AS_APP_MENU_ITEM, true)|newCachedFlag(ANDROID_PAGE_INFO_AS_APP_MENU_ITEM, false)|' chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java # page info in url bar
 
-# ntp: bookmarks and downloads shortcuts above the most visited tiles
-sed -i '/<!-- Most Visited Tiles -->/i\
+# ntp: bookmarks and downloads shortcuts above the search box
+sed -i '/<!-- Search box -->/i\
     <LinearLayout android:id="@+id/ntp_shortcuts" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="16dp" android:paddingEnd="16dp" android:baselineAligned="false" android:gravity="center" android:orientation="horizontal">\
         <FrameLayout android:id="@+id/ntp_bookmarks_button" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="?attr/selectableItemBackground">\
             <org.chromium.components.browser_ui.widget.text.TextViewWithCompoundDrawables android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:drawablePadding="8dp" android:drawableStart="@drawable/ic_star_filled_24dp" android:text="@string/menu_bookmarks" android:textAppearance="@style/TextAppearance.TextSmall.Secondary" app:drawableWidth="20sp" app:drawableHeight="20sp" app:chromeDrawableTint="@color/default_icon_color_tint_list" />\
