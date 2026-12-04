@@ -2,7 +2,12 @@
 # Usage: ./build.sh [prepare | deps | compile [time limit] | sign | free_disk]
 # Without arguments, runs the full build.
 source common.sh
-export VERSION=$(grep -m1 -o '[0-9]\+\(\.[0-9]\+\)\{3\}' vanadium/args.gn)
+# Clones only get tags on Vanadium's branch history (or none if shallow), so fetch the pinned commit's tag if needed.
+if ! git -C vanadium describe --tags --exact-match >/dev/null 2>&1; then
+    git -C vanadium fetch -q origin tag "$(git -C vanadium ls-remote --tags origin | awk -v head="$(git -C vanadium rev-parse HEAD)" '$1 == head && !found++ { sub("refs/tags/", "", $2); sub(/\^\{\}$/, "", $2); print $2 }')"
+fi
+export VERSION=$(git -C vanadium describe --tags --exact-match | grep -m1 -o '^[0-9]\+\(\.[0-9]\+\)\{3\}')
+[ -n "$VERSION" ] || { echo "Cannot read the version from the Vanadium tag" >&2; exit 1; }
 export CHROMIUM_SOURCE=https://chromium.googlesource.com/chromium/src.git # https://github.com/chromium/chromium.git
 export DEBIAN_FRONTEND=noninteractive
 export PATH="$SCRIPT_DIR/depot_tools:$PATH"
