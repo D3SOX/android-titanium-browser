@@ -2,7 +2,7 @@
 # Usage: ./build.sh [prepare | deps | compile [time limit] | sign | free_disk]
 # Without arguments, runs the full build.
 source common.sh
-export VERSION=$(grep -m1 -o '[0-9]\+\(\.[0-9]\+\)\{3\}' vanadium/args.gn)
+export VERSION=$(git -C vanadium describe --tags | grep -m1 -o '^[0-9]\+\(\.[0-9]\+\)\{3\}')
 export CHROMIUM_SOURCE=https://chromium.googlesource.com/chromium/src.git # https://github.com/chromium/chromium.git
 export DEBIAN_FRONTEND=noninteractive
 export PATH="$SCRIPT_DIR/depot_tools:$PATH"
