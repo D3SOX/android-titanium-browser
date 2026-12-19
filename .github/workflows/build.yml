@@ -7,9 +7,12 @@ on:
     paths-ignore:
       - 'README.md'
       - 'fastlane/**'
+      - 'foss.sh'
+      - 'foss/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/dependabot.yml'
       - '.github/badges/**'
+      - '.github/workflows/foss.yml'
   schedule:
     - cron: '0 3 */2 * *' # every two days, 03:00 UTC
 
@@ -60,10 +63,10 @@ jobs:
           fi
           git push
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          # Scheduled runs only build when something besides docs and CI changed since the last release.
+          # Scheduled runs only build when something besides docs, CI, and the unused foss build changed since the last release.
           last="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -n "$last" ] &&
-            git diff --quiet "$last" HEAD -- . ':!README.md' ':!fastlane' ':!.github'; then
+            git diff --quiet "$last" HEAD -- . ':!README.md' ':!fastlane' ':!.github' ':!foss.sh' ':!foss'; then
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
