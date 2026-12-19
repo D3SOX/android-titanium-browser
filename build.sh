@@ -10,6 +10,20 @@ deps() {
     if [ -d $SCRIPT_DIR/chromium/src ]; then $SCRIPT_DIR/chromium/src/build/install-build-deps.sh --no-prompt; fi
 }
 
+strip_gms() {
+    export PATH="$PWD/third_party/jdk/current/bin:$PATH"
+    source "$SCRIPT_DIR/foss/common.sh"
+    local gms_patch
+    gms_patch="$(sed -n '/^# gms$/,/^# /{/^# gms$/b;/^# /q;p}' "$SCRIPT_DIR/foss/patch.sh")"
+    [ -n "$gms_patch" ] || { echo "Missing # gms section in foss/patch.sh" >&2; exit 1; }
+    (set -e; eval "$gms_patch") || exit 1
+    sed -i '/if (defined(invoker.testonly) \&\& invoker.testonly) {/,/forward_variables_from(invoker,/s/forward_variables_from(invoker,/if (!defined(invoker.remove_uncalled_jni) \&\& !defined(remove_uncalled_jni)) { remove_uncalled_jni = true } &/' third_party/jni_zero/jni_zero.gni || exit 1
+    build_stubs
+    build_microg
+    [ -s foss/microg.jar ] && [ -s foss/sources.txt ] && [ -s foss/targets.txt ] || exit 1
+    rm -rf ../microg third_party/android_deps/cipd/libs/com_google_{android_gms,android_play,android_datatransport,android_libraries,android_recaptcha,firebase,mlkit,ar}_* third_party/arcore-android-sdk-client/cipd
+}
+
 prepare() {
     deps
     fetch_chromium
@@ -17,6 +31,7 @@ prepare() {
     ./build/install-build-deps.sh --no-prompt
 
     source $SCRIPT_DIR/patch.sh
+    strip_gms
     cd $SCRIPT_DIR
 }
 

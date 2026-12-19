@@ -24,6 +24,7 @@ This fork signs its releases with its own key and keeps the package name `io.git
 - The site settings icon stays in the URL bar, where a tap opens the page info sheet. Upstream Chromium moved it to **More tools** > **Site controls** in the ⋮ menu. To get that layout back, enable `#android-page-info-as-app-menu-item` in [`chrome://flags`](chrome://flags).
 - The new tab page has **Bookmarks** and **Downloads** buttons above the search box.
 - Extension popups follow the browser's dark theme and no longer flash white while opening ([jqssun/android-titanium-browser#380](https://github.com/jqssun/android-titanium-browser/pull/380) by [KamilDev](https://github.com/KamilDev)).
+- Proprietary Google Play Services, Firebase, Play Core, MLKit, and ARCore libraries are stripped from the APK and replaced with open-source microG client libraries and upstream's FOSS no-op stubs (uses Android's native Credential Manager for passkeys on Android 14+; Chromecast and FCM push are disabled).
 - The build adds a missing dependency on the generated omnibox `vector_icons.h` header, which otherwise fails to compile at random.
 - Releases contain only the arm64 APK. There is no armeabi-v7a APK and no App Bundle.
 - Every two days, GitHub Actions merges upstream and updates Vanadium to its latest tag, and builds a release if that changed anything. It also builds on every push to `main`. Each release gets its own tag so that Obtainium sees every build as an update.
