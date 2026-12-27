@@ -49,10 +49,7 @@ feature_overrides.EnableFeature(download::features::kEnableDownloadSaveAsContext
 d}
 /#include "components\/autofill\/core\/common\/autofill_features.h"/a#include "components/download/public/common/download_features.h"' chrome/browser/chrome_browser_field_trials.cc
 sed -i '/{"load-all-tabs-at-startup",/,/},/d' chrome/browser/about_flags.cc
-sed -i '/^bool ShouldFallbackToSWIfGLES3NotSupported() {$/,/^}$/ s|^  return true;$|  return false;|' ui/gl/gl_features.cc # virt
 sed -i '/^BASE_FEATURE(kDarkenWebsitesCheckboxInThemesSetting,$/{n;s|base::FEATURE_DISABLED_BY_DEFAULT|base::FEATURE_ENABLED_BY_DEFAULT|}' components/content_settings/core/common/features.cc # dark websites
-sed -i 's|BASE_FEATURE(kAndroidPageInfoAsAppMenuItem, base::FEATURE_ENABLED_BY_DEFAULT);|BASE_FEATURE(kAndroidPageInfoAsAppMenuItem, base::FEATURE_DISABLED_BY_DEFAULT);|' chrome/browser/flags/android/chrome_feature_list.cc # page info in url bar
-sed -i 's|newCachedFlag(ANDROID_PAGE_INFO_AS_APP_MENU_ITEM, true)|newCachedFlag(ANDROID_PAGE_INFO_AS_APP_MENU_ITEM, false)|' chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java # page info in url bar
 
 # ntp: bookmarks and downloads shortcuts above the search box
 sed -i '/<!-- Search box -->/i\
@@ -187,7 +184,6 @@ sed -i 's|^  "app": {$|&\n    "platforms": ["chromeos", "linux", "mac", "win"],|
 # desktop: omnibox
 sed -i 's/is_desktop_android = !!BUILDFLAG(IS_DESKTOP_ANDROID);/is_desktop_android = false;/' components/omnibox/browser/zero_suggest_verbatim_match_provider.cc
 sed -i 's/is_android_mobile = is_android_any \&\& !is_android_desktop;/is_android_mobile = is_android_any \&\& is_android_desktop;/' components/omnibox/browser/autocomplete_result.cc
-sed -i '/^static_library("browser") {$/,/^}$/ s/if ((!is_android || enable_vr) \&\& !is_ios) {/if (!is_ios) {/' components/omnibox/browser/BUILD.gn # searchbox_utils.cc includes the generated vector_icons.h
 # sed -i 's|OmniboxCapabilities.hasDesktopExperience(context)|true|g' chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/FuseboxSessionState.java
 
 # desktop: menu

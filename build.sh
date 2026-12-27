@@ -10,14 +10,41 @@ deps() {
     if [ -d $SCRIPT_DIR/chromium/src ]; then $SCRIPT_DIR/chromium/src/build/install-build-deps.sh --no-prompt; fi
 }
 
+# Shadows sed for the patch scripts. A pattern that no longer matches is not an error for sed, so record every
+# sed -i that fails or leaves a file unchanged. This needs a file because some calls run in subshells.
+unapplied=$(mktemp)
+trap 'rm -f "$unapplied"' EXIT
+sed() {
+    if [ "$1" != -i ]; then command sed "$@"; return; fi
+    local where="${BASH_SOURCE[1]##*/}:${BASH_LINENO[0]}" script="${*:2}" arg i status files=() before=()
+    for arg; do
+        if [ -f "$arg" ]; then files+=("$arg"); before+=("$(cksum < "$arg")"); fi
+    done
+    command sed "$@"
+    status=$?
+    [ $status = 0 ] && [ ${#files[@]} -gt 0 ] || echo "$where: sed failed: ${script:0:200}" >> "$unapplied"
+    for i in "${!files[@]}"; do
+        [ "$(cksum < "${files[i]}")" != "${before[i]}" ] || echo "$where: ${files[i]} unchanged by: ${script:0:200}" >> "$unapplied"
+    done
+    return $status
+}
+
+check_patches() {
+    [ -s "$unapplied" ] || return 0
+    echo "These patches did not apply:" >&2
+    cat "$unapplied" >&2
+    exit 1
+}
+
 strip_gms() {
     export PATH="$PWD/third_party/jdk/current/bin:$PATH"
     source "$SCRIPT_DIR/foss/common.sh"
     local gms_patch
     gms_patch="$(sed -n '/^# gms$/,/^# /{/^# gms$/b;/^# /q;p}' "$SCRIPT_DIR/foss/patch.sh")"
     [ -n "$gms_patch" ] || { echo "Missing # gms section in foss/patch.sh" >&2; exit 1; }
-    (set -e; eval "$gms_patch") || exit 1
+    (set -e; eval "$gms_patch") || { check_patches; exit 1; }
     sed -i '/if (defined(invoker.testonly) \&\& invoker.testonly) {/,/forward_variables_from(invoker,/s/forward_variables_from(invoker,/if (!defined(invoker.remove_uncalled_jni) \&\& !defined(remove_uncalled_jni)) { remove_uncalled_jni = true } &/' third_party/jni_zero/jni_zero.gni || exit 1
+    check_patches
     build_stubs
     build_microg
     [ -s foss/microg.jar ] && [ -s foss/sources.txt ] && [ -s foss/targets.txt ] || exit 1
@@ -31,6 +58,7 @@ prepare() {
     ./build/install-build-deps.sh --no-prompt
 
     source $SCRIPT_DIR/patch.sh
+    check_patches
     strip_gms
     cd $SCRIPT_DIR
 }
