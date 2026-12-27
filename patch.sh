@@ -209,6 +209,20 @@ sed -i '/intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);/d' chrome/android/jav
 
 # crbug.com/406136787: load unpacked
 sed -i 's|ResolveResult current = queryDocument(tree, rootUri, null);|if ("com.android.externalstorage.documents".equals(mAuthority) \&\& mRelativePath.length > 0) { String rel = String.join("/", mRelativePath); ResolveResult fast = queryDocument(tree, DocumentsContract.buildDocumentUriUsingTree(tree, mTreeId.endsWith(":") ? mTreeId + rel : mTreeId + "/" + rel), null); if (fast.status == FileError.FILE_OK) return fast; }\n&|' base/android/java/src/org/chromium/base/VirtualDocumentPath.java
+sed -i '/^\(bool\|int\) DoDeleteFile(const FilePath& path, bool recursive) {$/,/^}$/{/^#endif/i\
+  if (path.IsVirtualDocumentPath()) {\
+    if (const auto vp = files_internal::VirtualDocumentPath::Parse(path.value())) {\
+      const auto document = vp->ResolveDocument();\
+      // Providers delete a folder together with its contents, so refuse to delete a non-empty one unless recursive.\
+      const bool deleted = document.has_value() ? (recursive || !document->is_directory || IsDirectoryEmpty(path)) \&\& internal::DeleteContentUri(FilePath(document->content_uri)) : document.error() == File::FILE_ERROR_NOT_FOUND;\
+      return deleted;\
+    }\
+  }
+}' base/files/file_util_posix.cc # _metadata cleanup
+if grep -q '^int DoDeleteFile(const FilePath& path, bool recursive) {$' base/files/file_util_posix.cc; then # returns an errno on Chromium main
+sed -i '/^int DoDeleteFile(const FilePath& path, bool recursive) {$/,/^}$/s/return deleted;/return deleted ? 0 : EIO;/' base/files/file_util_posix.cc
+fi
+sed -i '/^bool PersistIndexedRuleset(/,/^}$/s/base::File::FLAG_CREATE |/(path.IsVirtualDocumentPath() ? base::File::FLAG_CREATE_ALWAYS : base::File::FLAG_CREATE) |/' extensions/browser/api/declarative_net_request/utils.cc # content URIs cannot be opened with FLAG_CREATE | FLAG_WRITE
 
 # crbug.com/445475304: incognito back
 sed -i 's|private void onTabChanged(@Nullable Tab tab) {|private void onTabChanged(@Nullable Tab tab) { if (tab != null \&\& tab.isIncognitoBranded()) { mSystemBackPressSupplier.set(true); return; }|' chrome/browser/back_press/android/java/src/org/chromium/chrome/browser/back_press/MinimizeAppAndCloseTabBackPressHandler.java
